@@ -19,6 +19,8 @@ class NexoraError(Exception):
         status_code: HTTP status code, or 0 for network/transport failures.
         request_id: Unique correlation request ID (e.g. 'req_12345') for diagnostics.
         details: Optional supplementary details or payload from the server response.
+        alias: The specification name for the same condition when the server sends one
+            (for example 'SCOPE_NOT_GRANTED' for code 'PERMISSION_NOT_GRANTED'); `code` never changes.
     """
 
     def __init__(
@@ -35,6 +37,11 @@ class NexoraError(Exception):
         self.status_code = status_code
         self.request_id = request_id
         self.details = details
+        self.alias: Optional[str] = None
+
+    def is_code(self, name: str) -> bool:
+        """True when the error is `name` under either its code or its alias."""
+        return self.code == name or self.alias == name
 
     def __str__(self) -> str:
         req_str = f" [request_id: {self.request_id}]" if self.request_id else ""

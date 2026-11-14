@@ -5,6 +5,18 @@ All notable changes to the `nexorams` Python SDK will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.0] - 2026-10-21
+
+### Added
+- Parent Portal for schools: `client.school.parents.list/create` and `client.school.parents.links.list/create/revoke` (`/school/parents`, `/school/parents/links`, `/school/parents/links/revoke`). Scopes `parents:read` / `parents:write`. Creating a parent never returns a password; Nexora e-mails the activation link. A known e-mail answers `409 PARENT_EXISTS` — pass `reuseExisting: True` to link the children to that account.
+- Webhook events `school.parent.created`, `school.parent.linked`, `school.parent.unlinked`.
+
+## [2.2.0] - 2026-10-17
+
+### Added
+- `MarketplaceAuth` and `TokenSet` for apps hosted outside Nexora: `exchange_code`, `refresh`, `introspect`, `revoke` against the Marketplace token endpoint (server side only).
+- `NexoraError.alias` and `is_code(name)`: the specification name for the same condition when the server sends one (`code` never changes).
+
 ## [Unreleased]
 
 ## [2.1.0] - 2026-10-14

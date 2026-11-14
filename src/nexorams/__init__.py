@@ -4,7 +4,7 @@ Build, provision, and automate multi-tenant management systems across sectors
 (Schools, Hospitals, Hotels, Pharmacies, Enterprises) with the Nexora Developer API.
 """
 
-__version__ = "2.1.0"
+__version__ = "2.3.0"
 
 from .client import Nexora, NexoraClient
 from .exceptions import (
@@ -18,6 +18,7 @@ from .exceptions import (
     RateLimitError,
     ValidationError,
 )
+from .marketplace import MarketplaceAuth, TokenSet
 from .resources.deliveries import WebhookDeliveriesResource
 from .resources.domains import DomainsResource
 from .resources.modules import ModulesResource
@@ -39,6 +40,8 @@ __all__ = [
     "__version__",
     "Nexora",
     "NexoraClient",
+    "MarketplaceAuth",
+    "TokenSet",
     "NexoraError",
     "AuthenticationError",
     "PermissionDeniedError",

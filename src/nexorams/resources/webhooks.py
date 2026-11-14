@@ -156,7 +156,8 @@ class WebhooksResource:
             payload_str = str(payload)
 
         timestamp: Optional[int] = None
-        signature_hash: Optional[str] = None
+        # a header may carry several signatures (during a secret rotation grace window); the delivery is authentic if ANY of them matches
+        signature_hashes: list = []
 
         if "t=" in header and "v1=" in header:
             parts = header.split(",")
@@ -172,13 +173,14 @@ class WebhooksResource:
                         except ValueError:
                             return False
                     elif k == "v1":
-                        signature_hash = v
+                        signature_hashes.append(v)
         elif header.startswith("v1="):
-            signature_hash = header[3:].strip()
+            signature_hashes.append(header[3:].strip())
         else:
-            signature_hash = header.strip()
+            signature_hashes.append(header.strip())
 
-        if not signature_hash or re.fullmatch(r"[0-9a-fA-F]{64}", signature_hash) is None:
+        candidates = [h for h in signature_hashes if h and re.fullmatch(r"[0-9a-fA-F]{64}", h) is not None]
+        if not candidates:
             return False
 
         # Verify timestamp tolerance window to protect against replay attacks
@@ -197,14 +199,14 @@ class WebhooksResource:
         if timestamp is not None:
             signed_data = f"{timestamp}.{payload_str}".encode("utf-8")
             expected_hash = hmac.new(secret_bytes, signed_data, hashlib.sha256).hexdigest()
-            if hmac.compare_digest(signature_hash.lower(), expected_hash.lower()):
+            if any([hmac.compare_digest(h.lower(), expected_hash.lower()) for h in candidates]):
                 return True
 
         # 2. Explicit legacy mode: direct HMAC over the raw payload.
         if timestamp is None and tolerance_seconds == 0:
             direct_data = payload_str.encode("utf-8")
             direct_expected_hash = hmac.new(secret_bytes, direct_data, hashlib.sha256).hexdigest()
-            if hmac.compare_digest(signature_hash.lower(), direct_expected_hash.lower()):
+            if any([hmac.compare_digest(h.lower(), direct_expected_hash.lower()) for h in candidates]):
                 return True
 
         return False

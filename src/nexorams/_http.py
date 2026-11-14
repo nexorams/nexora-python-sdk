@@ -26,7 +26,7 @@ from .exceptions import (
 
 DEFAULT_BASE_URL = "https://api.nexoragms.com/developer/v1"
 DEFAULT_TIMEOUT_SECONDS = 30.0
-USER_AGENT = "nexorams-python/2.1.0"
+USER_AGENT = "nexorams-python/2.2.0"
 
 
 def _clean_params(params: Optional[Mapping[str, Any]]) -> dict[str, str]:
@@ -184,6 +184,22 @@ class HttpClient:
         return response_data
 
     def _handle_error(
+        self,
+        response: httpx.Response,
+        response_data: Any,
+        request_id: Optional[str],
+    ) -> None:
+        """Raises the right NexoraError subclass, carrying the server's `alias` (if any) next to the unchanged code."""
+        try:
+            self._raise_error(response, response_data, request_id)
+        except NexoraError as exc:
+            alias = None
+            if isinstance(response_data, dict) and isinstance(response_data.get("error"), dict):
+                alias = response_data["error"].get("alias")
+            exc.alias = alias if isinstance(alias, str) else None
+            raise
+
+    def _raise_error(
         self,
         response: httpx.Response,
         response_data: Any,

@@ -256,6 +256,28 @@ def mock_client() -> tuple[Nexora, dict[str, Any]]:
 class TestMockHttpTransportAndResources:
     """Tests HTTP transport, Bearer authentication headers, idempotency keys, error mapping, and resources."""
 
+    def test_school_parents_create_links_and_revoke(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
+        client, state = mock_client
+        state["response_status"] = 201
+        state["response_body"] = {"data": {"id": "par_1", "parentId": "BFA-PAR-0001", "activation": "pending", "created": True, "invitation": {"sent": True}}}
+        created = client.school.parents.create({"firstName": "Bola", "lastName": "Adeyemi", "email": "bola@example.com", "phone": "+2348011112222", "students": [{"studentId": "stu_1", "relationship": "father"}]})
+        assert state["last_request"]["method"] == "POST"
+        assert state["last_request"]["url"].endswith("/school/parents")
+        assert state["last_request"]["body"]["students"][0]["relationship"] == "father"
+        assert created["parentId"] == "BFA-PAR-0001"
+        assert "tempPassword" not in created
+
+        state["response_status"] = 200
+        state["response_body"] = {"data": [{"id": "lnk_1", "parentId": "par_1", "studentId": "stu_1", "status": "ACTIVE"}], "pagination": {"page": 1, "limit": 20, "total": 1, "totalPages": 1}}
+        links = client.school.parents.links.list(parent_id="par_1")
+        assert "parentId=par_1" in state["last_request"]["url"]
+        assert links["data"][0]["status"] == "ACTIVE"
+
+        state["response_body"] = {"data": {"id": "lnk_1", "status": "REVOKED"}}
+        revoked = client.school.parents.links.revoke({"linkId": "lnk_1", "reason": "Custody change"})
+        assert state["last_request"]["url"].endswith("/school/parents/links/revoke")
+        assert revoked["status"] == "REVOKED"
+
 
     def test_bearer_token_and_user_agent_headers(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
         client, state = mock_client
@@ -322,6 +344,24 @@ class TestMockHttpTransportAndResources:
             client.organizations.list()
         assert exc_info.value.status_code == 401
         assert exc_info.value.code == "INVALID_API_KEY"
+
+    def test_error_alias_is_carried_next_to_the_unchanged_code(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
+        client, state = mock_client
+        state["response_status"] = 403
+        state["response_body"] = {
+            "error": {"message": "not granted", "code": "PERMISSION_NOT_GRANTED", "alias": "SCOPE_NOT_GRANTED", "requestId": "req_a"}
+        }
+        with pytest.raises(PermissionDeniedError) as exc_info:
+            client.organizations.list()
+        assert exc_info.value.code == "PERMISSION_NOT_GRANTED"
+        assert exc_info.value.alias == "SCOPE_NOT_GRANTED"
+        assert exc_info.value.is_code("SCOPE_NOT_GRANTED") and exc_info.value.is_code("PERMISSION_NOT_GRANTED")
+        assert not exc_info.value.is_code("TOKEN_EXPIRED")
+
+        state["response_body"] = {"error": {"message": "suspended", "code": "APP_SUSPENDED"}}
+        with pytest.raises(PermissionDeniedError) as exc_info:
+            client.organizations.list()
+        assert exc_info.value.alias is None
 
     def test_error_parsing_403_forbidden(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
         client, state = mock_client

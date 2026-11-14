@@ -128,6 +128,76 @@ class _Payments(_ReadOnlyList):
     _path = "/school/payments"
 
 
+class _ParentLinks:
+    """Sub-resource for /school/parents/links (parent-student relationships)."""
+
+    def __init__(self, http: HttpClient) -> None:
+        self._http = http
+
+    def list(
+        self,
+        page: int = 1,
+        limit: int = 20,
+        parent_id: Optional[str] = None,
+        student_id: Optional[str] = None,
+        status: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """List active parent-student links (requires parents:read)."""
+        params: Dict[str, Any] = {"page": page, "limit": limit}
+        if parent_id:
+            params["parentId"] = parent_id
+        if student_id:
+            params["studentId"] = student_id
+        if status:
+            params["status"] = status
+        params.update(kwargs)
+        return self._http.get("/school/parents/links", params=params)
+
+    def create(self, data: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
+        """Link a student to a parent: {parentId, studentId, relationship?, isPrimaryGuardian?} (requires parents:write)."""
+        return self._http.post("/school/parents/links", json_data=data, **kwargs)
+
+    def revoke(self, data: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
+        """Revoke a link by {linkId} or {parentId, studentId}; the parent loses access to that student at once."""
+        return self._http.post("/school/parents/links/revoke", json_data=data, **kwargs)
+
+
+class _Parents:
+    """Sub-resource for /school/parents — Parent Portal accounts (requires parents:read / parents:write).
+
+    Creating a parent never returns a password: Nexora e-mails the parent a one-time activation link.
+    """
+
+    def __init__(self, http: HttpClient) -> None:
+        self._http = http
+        self.links = _ParentLinks(http)
+
+    def list(
+        self,
+        page: int = 1,
+        limit: int = 20,
+        search: Optional[str] = None,
+        status: Optional[str] = None,
+        activation: Optional[str] = None,
+        **kwargs: Any,
+    ) -> Dict[str, Any]:
+        """List parent accounts (filters: search, status=active|disabled, activation=pending|activated|expired)."""
+        params: Dict[str, Any] = {"page": page, "limit": limit}
+        if search:
+            params["search"] = search
+        if status:
+            params["status"] = status
+        if activation:
+            params["activation"] = activation
+        params.update(kwargs)
+        return self._http.get("/school/parents", params=params)
+
+    def create(self, data: Dict[str, Any], **kwargs: Any) -> Dict[str, Any]:
+        """Create a parent and optionally link children: {firstName, lastName, email, phone, students: [{studentId, relationship}], reuseExisting?}."""
+        return self._http.post("/school/parents", json_data=data, **kwargs)
+
+
 class SchoolResource:
     """Resource for interacting with school sector endpoints via the Developer API."""
 
@@ -138,3 +208,4 @@ class SchoolResource:
         self.teachers = _Teachers(http)
         self.results = _Results(http)
         self.payments = _Payments(http)
+        self.parents = _Parents(http)

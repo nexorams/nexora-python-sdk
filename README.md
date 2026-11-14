@@ -420,3 +420,22 @@ org = nexora.organizations.create(
 ## License
 
 MIT © [Nexora Technologies](https://nexoragms.com)
+
+## Parent Portal (schools)
+
+Requires the `parents:read` / `parents:write` scopes. Creating a parent never returns a password: Nexora e-mails the parent a one-time activation link.
+
+```python
+parent = nexora.school.parents.create({
+    "firstName": "Bola", "lastName": "Adeyemi", "email": "bola@example.com", "phone": "+2348011112222",
+    "students": [{"studentId": "BFA-STU-0001", "relationship": "father", "isPrimaryGuardian": True}],
+})
+print(parent["parentId"], parent["activation"])  # BFA-PAR-0001 pending
+
+nexora.school.parents.links.create({"parentId": parent["id"], "studentId": "BFA-STU-0002", "relationship": "father"})
+links = nexora.school.parents.links.list(parent_id=parent["id"])
+nexora.school.parents.links.revoke({"linkId": links["data"][0]["id"], "reason": "Custody change"})
+```
+
+Webhook events: `school.parent.created`, `school.parent.linked`, `school.parent.unlinked`.
+
