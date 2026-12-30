@@ -39,6 +39,20 @@ class _Reservations:
         return self._http.post("/hotel/reservations", json_data=data, **kwargs)
 
 
+class _Availability:
+    def __init__(self, http: HttpClient) -> None:
+        self._http = http
+
+    def search(self, arrival_date: str, departure_date: str, adults: int = 1, children: int = 0,
+               room_type_id: Optional[str] = None, promo_code: Optional[str] = None, **kwargs: Any) -> Dict[str, Any]:
+        """Rooms that can be booked for the dates (``GET /hotel/availability``)."""
+        params: Dict[str, Any] = {"arrivalDate": arrival_date, "departureDate": departure_date, "adults": adults, "children": children}
+        if room_type_id: params["roomTypeId"] = room_type_id
+        if promo_code: params["promoCode"] = promo_code
+        params.update(kwargs)
+        return self._http.get("/hotel/availability", params=params)
+
+
 class _Guests:
     def __init__(self, http: HttpClient) -> None:
         self._http = http
@@ -53,4 +67,5 @@ class HotelResource:
     def __init__(self, http: HttpClient) -> None:
         self.rooms = _Rooms(http)
         self.reservations = _Reservations(http)
+        self.availability = _Availability(http)
         self.guests = _Guests(http)

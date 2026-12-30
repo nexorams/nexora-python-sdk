@@ -529,6 +529,13 @@ class TestMockHttpTransportAndResources:
         app = client.cloud.build.app("0123456789abcdef01234567")
         app.create_entity("Club", key="club")
         assert state["last_request"]["url"].endswith("/applications/0123456789abcdef01234567/entities")
+        app.apply_site_template("church")
+        assert state["last_request"]["url"].endswith("/applications/0123456789abcdef01234567/site/template")
+        app.save_site(blocks=[], expectedRevision=3)
+        assert state["last_request"]["method"] == "PUT"
+        assert state["last_request"]["url"].endswith("/applications/0123456789abcdef01234567/site")
+        app.site_catalogue()
+        assert state["last_request"]["url"].endswith("/site/catalogue")
         app.change("roles", "teacher", name="Teacher")
         assert state["last_request"]["method"] == "PUT"
         assert state["last_request"]["url"].endswith("/roles/teacher")

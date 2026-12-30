@@ -92,6 +92,23 @@ class BuildApplication:
     def save_navigation(self, **input: Any) -> Dict[str, Any]:
         return self._http.put(f"{self._base}/navigation", json_data=input)
 
+    # the website (draft only: going live is a deliberate step in the Developer Portal)
+    def site_catalogue(self) -> Dict[str, Any]:
+        return self._http.get(f"{self._base}/site/catalogue")
+
+    def site(self) -> Dict[str, Any]:
+        return self._http.get(f"{self._base}/site")
+
+    def apply_site_template(self, key: str) -> Dict[str, Any]:
+        return self._http.post(f"{self._base}/site/template", json_data={"key": key})
+
+    def save_site(self, **input: Any) -> Dict[str, Any]:
+        """Save the draft: blocks, theme, seo and expectedRevision (the revision you read)."""
+        return self._http.put(f"{self._base}/site", json_data=input)
+
+    def site_enquiries(self) -> Dict[str, Any]:
+        return self._http.get(f"{self._base}/site/enquiries")
+
     # the assembled definition
     def definition(self) -> Dict[str, Any]:
         return self._http.get(f"{self._base}/definition")
