@@ -64,6 +64,22 @@ class ModulesResource:
         """List active project modules, capabilities, and sector bindings."""
         return self._http.get("/project/modules")
 
+    def enable_project_module(self, module_code: str) -> dict[str, Any]:
+        """Activate a module on this project (POST /project/modules/:code/enable).
+
+        Foundation modules of the sector (students, classes and teachers for a school) are included
+        and answer ``included: True``. Older spellings such as ``SCH_STUDENT_MGMT`` resolve to the same module.
+        """
+        from urllib.parse import quote
+
+        return self._http.post(f"/project/modules/{quote(module_code, safe='')}/enable", json_data={})
+
+    def disable_project_module(self, module_code: str) -> dict[str, Any]:
+        """Deactivate a module on this project (POST /project/modules/:code/disable)."""
+        from urllib.parse import quote
+
+        return self._http.post(f"/project/modules/{quote(module_code, safe='')}/disable", json_data={})
+
     def credits(self) -> dict[str, Any]:
         """Retrieve the developer project's module credit summary."""
         return self._http.get("/project/module-credits")

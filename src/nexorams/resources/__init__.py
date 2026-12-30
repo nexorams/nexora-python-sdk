@@ -3,6 +3,7 @@
 from .deliveries import WebhookDeliveriesResource
 from .domains import DomainsResource
 from .modules import ModulesResource
+from .school_ops import SchoolOpsResource
 from .organizations import OrganizationsResource
 from .plans import PlansResource
 from .subscriptions import SubscriptionsResource
@@ -20,6 +21,7 @@ __all__ = [
     "OrganizationsResource",
     "UsersResource",
     "ModulesResource",
+    "SchoolOpsResource",
     "PlansResource",
     "SubscriptionsResource",
     "DomainsResource",

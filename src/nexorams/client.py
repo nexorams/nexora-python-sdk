@@ -12,6 +12,7 @@ from .exceptions import ValidationError
 from .resources.deliveries import WebhookDeliveriesResource
 from .resources.domains import DomainsResource
 from .resources.modules import ModulesResource
+from .resources.school_ops import SchoolOpsResource
 from .resources.organizations import OrganizationsResource
 from .resources.plans import PlansResource
 from .resources.subscriptions import SubscriptionsResource
@@ -143,6 +144,7 @@ class Nexora:
         self.organizations = OrganizationsResource(self._http)
         self.users = UsersResource(self._http)
         self.modules = ModulesResource(self._http)
+        self.school_ops = SchoolOpsResource(self._http)
         self.plans = PlansResource(self._http)
         self.subscriptions = SubscriptionsResource(self._http)
         self.domains = DomainsResource(self._http)

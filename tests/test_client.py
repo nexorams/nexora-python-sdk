@@ -502,10 +502,34 @@ class TestMockHttpTransportAndResources:
         assert project_modules["modules"][0]["active"] is True
         assert state["last_request"]["url"].endswith("/project/modules")
 
+        state["response_body"] = {"data": {"success": True, "enabledModules": ["ATTENDANCE"]}}
+        enabled = client.modules.enable_project_module("SCH_ATTENDANCE")
+        assert enabled["enabledModules"] == ["ATTENDANCE"]
+        assert state["last_request"]["url"].endswith("/project/modules/SCH_ATTENDANCE/enable")
+        client.modules.disable_project_module("ATTENDANCE")
+        assert state["last_request"]["url"].endswith("/project/modules/ATTENDANCE/disable")
+
         state["response_body"] = {"data": {"limit": None, "used": 4, "unlimited": True}}
         credits = client.modules.credits()
         assert credits["unlimited"] is True
         assert state["last_request"]["url"].endswith("/project/module-credits")
+
+    def test_school_ops_resource(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
+        client, state = mock_client
+        state["response_status"] = 200
+        state["response_body"] = {"data": {"_id": "c1"}}
+
+        client.school_ops.post("classes", "", {"name": "JSS 1"})
+        assert state["last_request"]["method"] == "POST"
+        assert state["last_request"]["url"].endswith("/school-ops/classes")
+        client.school_ops.put("cbt", "questions/q1/status", {"status": "approved"})
+        assert state["last_request"]["method"] == "PUT"
+        assert state["last_request"]["url"].endswith("/school-ops/cbt/questions/q1/status")
+        client.school_ops.resource("fees").get("admin/payments")
+        assert state["last_request"]["url"].endswith("/school-ops/fees/admin/payments")
+        client.school_ops.as_student("stu_9").post("cbt", "exams/e1/start", {})
+        headers = {k.lower(): v for k, v in state["last_request"]["headers"].items()}
+        assert headers["x-act-as-student"] == "stu_9"
 
     def test_plans_resource(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
         client, state = mock_client

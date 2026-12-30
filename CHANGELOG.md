@@ -5,6 +5,12 @@ All notable changes to the `nexorams` Python SDK will be documented in this file
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- `client.school_ops`: the school's whole management system by code (`catalog`, `get/post/put/patch/delete`, `resource(name)`, `as_student(id)`), through `/developer/v1/school-ops`.
+- `client.modules.enable_project_module(code)` / `disable_project_module(code)`.
+
 ## [2.3.0] - 2026-10-21
 
 ### Added
