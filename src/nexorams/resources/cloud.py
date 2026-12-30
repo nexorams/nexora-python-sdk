@@ -10,6 +10,7 @@ import re
 from typing import TYPE_CHECKING, Any, Dict, Iterator, List, Optional
 
 from ..exceptions import ValidationError
+from .cloud_build import CloudBuildResource
 
 if TYPE_CHECKING:
     from .._http import HttpClient
@@ -115,6 +116,8 @@ class CloudResource:
         self._http = http
         self._default_application_id = default_application_id
         self.entities = _Entities(self.entity)
+        #: Build applications by code (entities, fields, pages, roles, workflows ...). Test keys with builder scopes.
+        self.build = CloudBuildResource(http)
 
     def installations(self, **kwargs: Any) -> List[Dict[str, Any]]:
         """Organizations that granted this project access to an installed Cloud application."""

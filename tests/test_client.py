@@ -514,6 +514,25 @@ class TestMockHttpTransportAndResources:
         assert credits["unlimited"] is True
         assert state["last_request"]["url"].endswith("/project/module-credits")
 
+    def test_cloud_build_resource(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
+        client, state = mock_client
+        state["response_status"] = 200
+        state["response_body"] = {"data": [{"key": "school"}]}
+
+        client.cloud.build.templates()
+        assert state["last_request"]["url"].endswith("/cloud/build/templates")
+        client.cloud.build.apply_template("school", name="Greenfield")
+        assert state["last_request"]["method"] == "POST"
+        assert state["last_request"]["url"].endswith("/cloud/build/templates/school/apply")
+        client.cloud.build.limits()
+        assert state["last_request"]["url"].endswith("/cloud/build/limits")
+        app = client.cloud.build.app("0123456789abcdef01234567")
+        app.create_entity("Club", key="club")
+        assert state["last_request"]["url"].endswith("/applications/0123456789abcdef01234567/entities")
+        app.change("roles", "teacher", name="Teacher")
+        assert state["last_request"]["method"] == "PUT"
+        assert state["last_request"]["url"].endswith("/roles/teacher")
+
     def test_school_ops_resource(self, mock_client: tuple[Nexora, dict[str, Any]]) -> None:
         client, state = mock_client
         state["response_status"] = 200
