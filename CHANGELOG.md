@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-30
+
 ### Added
 - `client.school_ops`: the school's whole management system by code (`catalog`, `get/post/put/patch/delete`, `resource(name)`, `as_student(id)`), through `/developer/v1/school-ops`.
 - `client.cloud.build`: build applications by code (starter templates, applications, entities, fields, relationships, forms, pages, dashboards, reports, workflows, roles, blueprints, limits), test keys with `builder:read` / `builder:write`.
